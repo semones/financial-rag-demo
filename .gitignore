@@ -1,0 +1,14 @@
+# Python 字节码缓存
+__pycache__/
+
+
+# 聊天历史记录
+chat_history/
+
+
+# 数据库
+chromadb/
+
+
+# 虚拟环境
+.venv/
