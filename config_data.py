@@ -21,8 +21,4 @@ chat_model_name = "qwen3-max"
 
 
 # 历史记录区分 ID
-session_config = {
-    "configurable": {
-        "session_id": "user_001.json",
-    }
-}
+session_config = {"configurable": {"session_id": "user_001.json"}}

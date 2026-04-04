@@ -1,8 +1,6 @@
 """
 数据上传界面
 """
-
-
 import streamlit as st
 import time
 from knowledge_base import KnowledgeBaseService

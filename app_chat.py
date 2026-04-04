@@ -4,6 +4,7 @@
 import streamlit as st
 from rag import RagService
 import config_data as config
+from collections.abc import Generator
 
 
 # 标题
@@ -42,7 +43,7 @@ if prompt:  # True or False
         # session_config 用于区分不同用户的历史记录
         res_stream = st.session_state["rag"].chain.stream({"input": prompt}, config.session_config)
 
-        def capture(generator: list, cache_list: list):
+        def capture(generator: Generator[str, None, None], cache_list: list):
             for chunk in generator:
                 cache_list.append(chunk)
                 yield chunk

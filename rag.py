@@ -16,7 +16,7 @@ from file_history_store import get_history
 class RagService(object):
 
     def __init__(self):
-        # 构建向量存储器
+        # 初始化检索器
         self.vector_service = RetrieverConnectionService(
             embedding=DashScopeEmbeddings(model=config.embedding_model_name)
         )
@@ -38,7 +38,7 @@ class RagService(object):
 
         self.chat_model = ChatTongyi(model=config.chat_model_name) # type: ignore
 
-        # self.chain 的类型是 RunnableWithMessageHistory
+        # 总链路，self.chain 的类型是 RunnableWithMessageHistory
         self.chain = self.__get_chain()
 
     # 前面带 __ 表示私有方法
@@ -83,7 +83,7 @@ class RagService(object):
 
 
         # RAG 链路
-        chain = (  # chain 是 RunnableSequence 类型
+        chain = (  # chain 是 RunnableSerializable 类型
             # 已经有用户输入和历史记录，现在再加入检索文本
             {
                 "input": RunnablePassthrough(),  # 原样传入
@@ -92,7 +92,7 @@ class RagService(object):
                            # 2. retriever 接收到字符串后，先自动生成向量，然后检索数据库，最终返回一个包含所有匹配文本的列表
                            | retriever
                            # 3. format_document 把列表拼接成字符串，就是最终 context 的值
-                           | format_document
+                           | RunnableLambda(format_document)
             }
             # 4. 返回一个包含 input、context、history 的字典
             | RunnableLambda(format_for_prompt_template)
@@ -110,10 +110,10 @@ class RagService(object):
         # 3. 把用户原输入的字符串和历史记录列表打包成一个字典，{"input": "prompt"} 变成 {"input": "prompt", "history": [...]}
         # 4. 把上一步的字典传入 chain，开始 RAG 链路
         conversation_chain = RunnableWithMessageHistory(  # 传入的是 {"input": "prompt"} 和 session_config = {"configurable": {"session_id": "user_001",}}
-            chain,                          # 被增强的链
-            get_history,                    # 根据 session_id 获取历史消息的函数
-            input_messages_key="input",     # 用户原输入的字段名
-            history_messages_key="history"  # 历史消息列表要注入的字段
+            chain,                          # RAG 流程链路
+            get_history,                    # file_history_store.py 模块中定义的方法，期望一个 session_id
+            input_messages_key="input",     # 告诉 RunnableWithMessageHistory 哪个是用户原始输入
+            history_messages_key="history"  # 告诉 RunnableWithMessageHistory 把历史记录添加到哪个键
         )
 
         return conversation_chain
